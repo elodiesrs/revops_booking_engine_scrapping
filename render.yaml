@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: booking-engine-api
+    runtime: python
+    plan: free
+    region: frankfurt  # ou oregon, singapore selon votre localisation
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.13
+      - key: CORS_ORIGINS
+        value: https://*.netlify.app,https://booking-engine.netlify.app
+      - key: DEBUG
+        value: false
+      - key: LOG_LEVEL
+        value: INFO
+      - key: SCRAPER_TIMEOUT
+        value: 30
+      - key: MAX_CONCURRENT_SCRAPES
+        value: 10
+      # Ajouter vos variables d'environnement spécifiques ici
+    autoDeploy: true
+    branch: main
+

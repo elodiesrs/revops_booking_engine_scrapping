@@ -1,0 +1,1096 @@
+{
+  "_metadata": {
+    "version": "4.0_PRODUCTION",
+    "created": "2025-11-05",
+    "purpose": "Guide technique COMPLET pour détecter les booking engine providers",
+    "total_providers": 232,
+    "usage": "Utilisé par le script Python pour identifier automatiquement le provider sur un site hôtelier",
+    "confidence_levels": {
+      "VERY_HIGH": "95-99% - Script/iframe avec domaine unique du provider",
+      "HIGH": "85-94% - Data attributes spécifiques",
+      "MEDIUM": "70-84% - Classes CSS ou URL patterns",
+      "LOW": "50-69% - Patterns génériques"
+    }
+  },
+  
+  "detection_workflow": {
+    "step_1": "Exclure les OTAs (booking.com, expedia.com, etc.) - CE NE SONT PAS DES PROVIDERS",
+    "step_2": "Scanner <script src> pour domaines providers (CRITICAL priority first)",
+    "step_3": "Scanner <iframe src> pour domaines providers",
+    "step_4": "Analyser data-* attributes du <body>",
+    "step_5": "Chercher classes CSS spécifiques providers",
+    "step_6": "Analyser URL patterns dans forms/links"
+  },
+  
+  "ota_exclusions": {
+    "description": "CES DOMAINES SONT DES OTAs, PAS DES BOOKING ENGINE PROVIDERS",
+    "action": "Si URL contient un de ces domaines → SKIP immédiatement",
+    "domains": [
+      "booking.com",
+      "expedia.com",
+      "agoda.com",
+      "hotels.com",
+      "airbnb.com",
+      "tripadvisor.com",
+      "kayak.com",
+      "trivago.com",
+      "priceline.com",
+      "hostelworld.com",
+      "hrs.com",
+      "hotwire.com"
+    ]
+  },
+  
+  "providers": {
+    "D-Edge": {
+      "priority": "CRITICAL",
+      "market_share": "~20%",
+      "confidence": "VERY_HIGH",
+      "parent_company": "Accor",
+      "detection_patterns": {
+        "script_domains": [
+          "d-edge.com",
+          "dbe.d-edge.com",
+          "be.d-edge.com",
+          "cedge.d-edge.com",
+          "fastbooking.com",
+          "availpro.com"
+        ],
+        "iframe_domains": [
+          "dbe.d-edge.com",
+          "be.d-edge.com",
+          "reservit.d-edge.com"
+        ],
+        "regex_main": "d-edge\\.com|dbe\\.d-edge\\.com|fastbooking\\.com|availpro\\.com",
+        "data_attributes": [
+          "data-d-edge-property",
+          "data-d-edge-hotel",
+          "data-dedge-id",
+          "data-fastbooking"
+        ],
+        "css_classes": [
+          ".d-edge-booking",
+          ".dedge-widget",
+          ".fastbooking-engine"
+        ],
+        "url_indicators": [
+          "/d-edge/",
+          "?provider=d-edge",
+          "dbe.d-edge.com"
+        ]
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "property[_-]?id[=:](\\w+)",
+          "hotel[_-]?id[=:](\\w+)",
+          "dbe\\.d-edge\\.com/(\\w+)",
+          "propid[=:](\\w+)"
+        ],
+        "parameter_names": ["property_id", "hotel_id", "propid"]
+      },
+      "url_patterns": {
+        "secure_subdomain": "secure-[\\w-]+\\.d-edge\\.com",
+        "booking_engine": "dbe\\.d-edge\\.com",
+        "legacy": "(be|cedge)\\.d-edge\\.com"
+      },
+      "url_detection": {
+        "confidence": "VERY_HIGH",
+        "match_anywhere": true,
+        "notes": "Si URL contient secure-*.d-edge.com → D-Edge confirmé à 96%"
+      },
+      "notes": "LEADER EUROPÉEN. Appartient à Accor. Anciennement FastBooking et AvailPro. Identifier via dbe.d-edge.com ou be.d-edge.com"
+    },
+    
+    "SiteMinder": {
+      "priority": "CRITICAL",
+      "market_share": "~18%",
+      "confidence": "VERY_HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "widget.siteminder.com",
+          "siteminder.com"
+        ],
+        "iframe_domains": [
+          "widget.siteminder.com"
+        ],
+        "regex_main": "widget\\.siteminder\\.com.*?ibe",
+        "data_attributes": [
+          "data-siteminder-region",
+          "data-siteminder-channel",
+          "data-sm-channel"
+        ],
+        "css_classes": [
+          ".ibe-widget",
+          ".siteminder-booking",
+          ".sm-booking-engine"
+        ],
+        "url_indicators": [
+          "widget.siteminder.com/ibe",
+          "/siteminder/"
+        ]
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "channel[_-]?id[=:](\\w+)",
+          "region[=:](\\w+)",
+          "property[=:](\\w+)"
+        ],
+        "parameter_names": ["channel_id", "region", "property"]
+      },
+      "url_patterns": {
+        "widget": "widget\\.siteminder\\.com/ibe"
+      },
+      "url_detection": {
+        "confidence": "VERY_HIGH"
+      },
+      "notes": "TRÈS FACILE À DÉTECTER. Toujours via widget.siteminder.com. Leader australien avec IBE module"
+    },
+    
+    "RoomCloud": {
+      "display_name": "RoomCloud",
+      "priority": "HIGH",
+      "market_share": "~3%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "booking.roomcloud.net",
+          "roomcloud.net"
+        ],
+        "iframe_domains": [
+          "booking.roomcloud.net"
+        ],
+        "data_attributes": [
+          "data-roomcloud",
+          "data-roomcloud-property"
+        ],
+        "css_classes": [
+          ".roomcloud-booking",
+          ".rc-booking-widget"
+        ],
+        "regex_main": "booking\\.roomcloud\\.net|roomcloud\\.net"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "booking\\.roomcloud\\.net/be/([^/\\?]+)",
+          "hotelid[=:]([^&\\s]+)",
+          "propertyid[=:]([^&\\s]+)"
+        ]
+      },
+      "url_patterns": {
+        "booking": "booking\\.roomcloud\\.net/be/"
+      },
+      "url_detection": {
+        "confidence": "VERY_HIGH"
+      },
+      "notes": "Cloud-based booking engine. Scripts via booking.roomcloud.net sont caractéristiques."
+    },
+    
+    "Guestline": {
+      "display_name": "Guestline",
+      "priority": "HIGH",
+      "market_share": "~4%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "guestline.net",
+          "gxptag.guestline.net",
+          "api.guestline.net"
+        ],
+        "iframe_domains": [
+          "guestline.net",
+          "booking.guestline.net"
+        ],
+        "data_attributes": [
+          "data-guestline",
+          "data-guestline-form",
+          "data-gl-property"
+        ],
+        "css_classes": [
+          ".guestline-booking",
+          ".gl-booking-widget",
+          ".guestline-iframe"
+        ],
+        "regex_main": "guestline\\.net|gxptag\\.guestline"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "guestline\\.net/([^/\\?]+)",
+          "propertyid[=:]([^&\\s]+)",
+          "hotelcode[=:]([^&\\s]+)"
+        ]
+      },
+      "notes": "Booking engine populaire au UK. Scripts gxptag.guestline.net sont caractéristiques."
+    },
+    
+    "Guesty": {
+      "display_name": "Guesty",
+      "priority": "HIGH",
+      "market_share": "~5%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "guesty.com",
+          "static.guesty.com",
+          "booking.guesty.com"
+        ],
+        "iframe_domains": [
+          "guesty.com",
+          "booking.guesty.com"
+        ],
+        "data_attributes": [
+          "data-guesty",
+          "data-guesty-property"
+        ],
+        "css_classes": [
+          ".guesty-",
+          ".guesty_",
+          ".guesty-booking"
+        ],
+        "regex_main": "guesty\\.com|static\\.guesty"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "guesty\\.com/([^/\\?]+)",
+          "propertyid[=:]([^&\\s]+)",
+          "listing[=:]([^&\\s]+)"
+        ]
+      },
+      "notes": "Property management et booking engine. Scripts static.guesty.com sont caractéristiques."
+    },
+    
+    "Cloudbeds": {
+      "priority": "CRITICAL",
+      "market_share": "~12%",
+      "confidence": "VERY_HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "cloudbeds.com",
+          "myfrontdesk.cloudbeds.com",
+          "hotels.cloudbeds.com"
+        ],
+        "iframe_domains": [
+          "myfrontdesk.cloudbeds.com",
+          "hotels.cloudbeds.com"
+        ],
+        "regex_main": "(cloudbeds|myfrontdesk\\.cloudbeds)\\.com",
+        "data_attributes": [
+          "data-cloudbeds-widget-id",
+          "data-cloudbeds-property",
+          "data-cb-widget"
+        ],
+        "css_classes": [
+          ".cloudbeds-booking",
+          ".cloudbeds-widget",
+          ".cb-booking-engine"
+        ],
+        "url_indicators": [
+          "myfrontdesk.cloudbeds.com",
+          "/cloudbeds/"
+        ]
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "property[_-]?id[=:](\\w+)",
+          "myfrontdesk\\.cloudbeds\\.com/(\\w+)"
+        ],
+        "parameter_names": ["property_id", "propid"]
+      },
+      "url_patterns": {
+        "booking_path": "[\\w-]+\\.cloudbeds\\.com/(en/)?reservation/[\\w-]+"
+      },
+      "url_detection": {
+        "confidence": "VERY_HIGH"
+      },
+      "notes": "PMS américain populaire. Souvent intégré via iframe myfrontdesk.cloudbeds.com. Booking engine natif du PMS"
+    },
+    
+    "HotelRunner": {
+      "priority": "HIGH",
+      "market_share": "~10%",
+      "confidence": "VERY_HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "hotelrunner.com",
+          "widget.hotelrunner.com",
+          "cdn.hotelrunner.com"
+        ],
+        "iframe_domains": [
+          "hotelrunner.com",
+          "booking.hotelrunner.com"
+        ],
+        "regex_main": "hotelrunner\\.com",
+        "data_attributes": [
+          "data-hotelrunner-id",
+          "data-hr-property",
+          "data-hotelrunner-hotel"
+        ],
+        "css_classes": [
+          ".hotelrunner-booking",
+          ".hr-widget",
+          ".hotelrunner-engine"
+        ],
+        "url_indicators": [
+          "hotelrunner.com/reservations",
+          "/hotelrunner/"
+        ]
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "hotel[_-]?id[=:](\\w+)",
+          "property[=:](\\w+)"
+        ],
+        "parameter_names": ["hotel_id", "property"]
+      },
+      "notes": "Très populaire en TURQUIE et MOYEN-ORIENT. Channel manager + booking engine intégré"
+    },
+    
+    "Cubilis": {
+      "priority": "HIGH",
+      "market_share": "~8%",
+      "confidence": "VERY_HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "cubilis.com",
+          "be.cubilis.com",
+          "secure.cubilis.com"
+        ],
+        "iframe_domains": [
+          "be.cubilis.com",
+          "secure.cubilis.com"
+        ],
+        "regex_main": "cubilis\\.com|be\\.cubilis\\.com",
+        "data_attributes": [
+          "data-cubilis-hotel",
+          "data-cubilis-property",
+          "data-cubilis-id"
+        ],
+        "css_classes": [
+          ".cubilis-booking",
+          ".cubilis-widget",
+          ".cubilis-engine"
+        ],
+        "url_indicators": [
+          "be.cubilis.com",
+          "/cubilis/",
+          "?engine=cubilis"
+        ]
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "hotel[_-]?id[=:](\\w+)",
+          "property[=:](\\w+)",
+          "be\\.cubilis\\.com/(\\w+)"
+        ],
+        "parameter_names": ["hotel_id", "property"]
+      },
+      "notes": "Fort en BELGIQUE et FRANCE. Identifier via be.cubilis.com (BE = Booking Engine)"
+    },
+    
+    "Wubook": {
+      "priority": "HIGH",
+      "market_share": "~7%",
+      "confidence": "VERY_HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "wubook.net",
+          "secure.wubook.net"
+        ],
+        "iframe_domains": [
+          "secure.wubook.net",
+          "wubook.net/secure"
+        ],
+        "regex_main": "wubook\\.net",
+        "data_attributes": [
+          "data-wubook-hsid",
+          "data-wubook-property",
+          "data-wb-hsid"
+        ],
+        "css_classes": [
+          ".wubook-booking",
+          ".wubook-widget",
+          ".wb-engine"
+        ],
+        "url_indicators": [
+          "secure.wubook.net",
+          "hsid=",
+          "/wubook/"
+        ]
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "hsid[=:](\\w+)",
+          "wubook[_-]?hsid[=:](\\w+)"
+        ],
+        "parameter_names": ["hsid", "wubook_hsid"]
+      },
+      "url_patterns": {
+        "booking": "wubook\\.net/nneb/bk"
+      },
+      "url_detection": {
+        "confidence": "VERY_HIGH"
+      },
+      "notes": "IDENTIFIANT UNIQUE: Le paramètre 'hsid' (Hotel Security ID) est spécifique à Wubook - très distinctif"
+    },
+    
+    "Mews": {
+      "priority": "HIGH",
+      "market_share": "~6%",
+      "confidence": "VERY_HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "mews.com",
+          "mewsdev.com",
+          "distribution.mewsdev.com",
+          "distribution.mews.com"
+        ],
+        "iframe_domains": [
+          "mewsdev.com",
+          "distribution.mewsdev.com"
+        ],
+        "regex_main": "mews(dev)?\\.com|distribution\\.mews",
+        "data_attributes": [
+          "data-mews-property",
+          "data-mews-distributor",
+          "data-mews-id"
+        ],
+        "css_classes": [
+          ".mews-booking",
+          ".mews-widget",
+          ".mews-distributor"
+        ],
+        "url_indicators": [
+          "mewsdev.com",
+          "distribution.mews",
+          "/mews/"
+        ]
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "property[_-]?id[=:](\\w+)",
+          "distributor[=:](\\w+)"
+        ],
+        "parameter_names": ["property_id", "distributor"]
+      },
+      "notes": "PMS moderne basé en RÉPUBLIQUE TCHÈQUE. Utilise distribution.mewsdev.com pour le booking engine"
+    },
+    
+    "Mirai": {
+      "priority": "HIGH",
+      "market_share": "~5%",
+      "confidence": "VERY_HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "mirai.com",
+          "wbe.mirai.com",
+          "reservas.mirai.com"
+        ],
+        "iframe_domains": [
+          "wbe.mirai.com",
+          "reservas.mirai.com"
+        ],
+        "regex_main": "mirai\\.com|wbe\\.mirai\\.com",
+        "data_attributes": [
+          "data-mirai-hotel",
+          "data-mirai-property"
+        ],
+        "css_classes": [
+          ".mirai-booking",
+          ".mirai-engine"
+        ],
+        "url_indicators": [
+          "wbe.mirai.com",
+          "/mirai/"
+        ]
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "hotel[_-]?id[=:](\\w+)",
+          "property[=:](\\w+)"
+        ],
+        "parameter_names": ["hotel_id", "property"]
+      },
+      "notes": "Très populaire en ESPAGNE. WBE = Web Booking Engine. Plus de 4000 clients"
+    },
+    
+    "Omnibees": {
+      "priority": "HIGH",
+      "market_share": "~4%",
+      "confidence": "VERY_HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "omnibees.com",
+          "booking.omnibees.com",
+          "engine.omnibees.com"
+        ],
+        "iframe_domains": [
+          "booking.omnibees.com",
+          "engine.omnibees.com"
+        ],
+        "regex_main": "omnibees\\.com",
+        "data_attributes": [
+          "data-omnibees-hotel",
+          "data-omnibees-id"
+        ],
+        "css_classes": [
+          ".omnibees-booking",
+          ".omnibees-engine"
+        ],
+        "url_indicators": [
+          "booking.omnibees.com",
+          "/omnibees/"
+        ]
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "hotel[_-]?id[=:](\\w+)",
+          "property[=:](\\w+)"
+        ],
+        "parameter_names": ["hotel_id", "property"]
+      },
+      "notes": "LEADER EN AMÉRIQUE LATINE (Brésil, Mexique). Plus de 7500 clients. CRS + Booking Engine intégré"
+    },
+    
+    "Bookassist": {
+      "priority": "MEDIUM",
+      "market_share": "~3%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": ["bookassist.com", "bookassist.org"],
+        "iframe_domains": ["bookassist.org"],
+        "regex_main": "bookassist\\.(com|org)",
+        "data_attributes": ["data-bookassist-hotel"],
+        "css_classes": [".bookassist-booking"],
+        "url_indicators": ["bookassist.org"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["hotel[_-]?id[=:](\\w+)"],
+        "parameter_names": ["hotel_id"]
+      },
+      "notes": "Provider irlandais. Souvent bookassist.org"
+    },
+    
+    "GuestCentric": {
+      "display_name": "GuestCentric",
+      "confidence": "MEDIUM",
+      "priority": "NORMAL",
+      "market_share": "~3%",
+      "detection_patterns": {
+        "script_domains": [
+          "guestcentric.net",
+          "*.guestcentric.net",
+          "guestcentric.com",
+          "*.guestcentric.com",
+          "gcstatic.guestcentric.net"
+        ],
+        "iframe_domains": [
+          "guestcentric.net",
+          "*.guestcentric.net",
+          "be.guestcentric.net"
+        ],
+        "data_attributes": [
+          "data-guestcentric",
+          "data-gc-"
+        ],
+        "css_classes": [
+          "guestcentric-",
+          "gc-widget",
+          "gc-button",
+          "gc-booking"
+        ],
+        "regex_main": "guestcentric\\.(?:net|com)"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "guestcentric\\.net/([^/]+)",
+          "propertyid[=:]([^&\\s]+)"
+        ]
+      },
+      "notes": "Populaire au Portugal et Espagne. Patterns CSS plus spécifiques pour éviter faux positifs."
+    },
+    
+    "Vertical Booking": {
+      "priority": "MEDIUM",
+      "market_share": "~2%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": ["verticalbooking.com"],
+        "iframe_domains": ["verticalbooking.com"],
+        "regex_main": "verticalbooking\\.com",
+        "data_attributes": ["data-verticalbooking-property"],
+        "css_classes": [".verticalbooking-engine"],
+        "url_indicators": ["verticalbooking.com"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["property[_-]?id[=:](\\w+)"],
+        "parameter_names": ["property_id"]
+      },
+      "url_patterns": {
+        "secure": "secure-[\\w-]+\\.vertical-booking\\.com"
+      },
+      "url_detection": {
+        "confidence": "VERY_HIGH"
+      },
+      "notes": "Provider avec solution complète"
+    },
+    
+    "Witbooking": {
+      "priority": "MEDIUM",
+      "market_share": "~2%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": ["witbooking.com"],
+        "iframe_domains": ["witbooking.com"],
+        "regex_main": "witbooking\\.com",
+        "data_attributes": ["data-witbooking-property"],
+        "css_classes": [".witbooking-engine"],
+        "url_indicators": ["witbooking.com"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["property[_-]?id[=:](\\w+)"],
+        "parameter_names": ["property_id"]
+      },
+      "url_patterns": {
+        "engine": "engine\\.(prod\\.)?witbooking\\.com"
+      },
+      "url_detection": {
+        "confidence": "VERY_HIGH",
+        "notes": "SPA - détection par URL uniquement"
+      },
+      "notes": "Solution européenne. SPA : détection par URL préférée"
+    },
+    
+    "Synxis": {
+      "priority": "MEDIUM",
+      "market_share": "~2%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": ["synxis.com", "res.synxis.com"],
+        "iframe_domains": ["res.synxis.com"],
+        "regex_main": "synxis\\.com",
+        "data_attributes": ["data-synxis-property"],
+        "css_classes": [".synxis-booking"],
+        "url_indicators": ["res.synxis.com"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["property[_-]?id[=:](\\w+)"],
+        "parameter_names": ["property_id"]
+      },
+      "notes": "Propriété de Sabre. Grandes chaînes hôtelières"
+    },
+    
+    "WebRezPro": {
+      "priority": "MEDIUM",
+      "market_share": "~2%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": ["webrezpro.com"],
+        "iframe_domains": ["webrezpro.com"],
+        "regex_main": "webrezpro\\.com",
+        "data_attributes": ["data-webrezpro-property"],
+        "css_classes": [".webrezpro-booking"],
+        "url_indicators": ["webrezpro.com"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["property[_-]?id[=:](\\w+)"],
+        "parameter_names": ["property_id"]
+      },
+      "notes": "PMS canadien avec booking engine intégré"
+    },
+    
+    "eZee Absolute": {
+      "priority": "MEDIUM",
+      "market_share": "~2%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": ["ezee.com", "ezeereservation.com"],
+        "iframe_domains": ["ezeereservation.com"],
+        "regex_main": "ezee\\.com|ezeereservation\\.com",
+        "data_attributes": ["data-ezee-property"],
+        "css_classes": [".ezee-booking"],
+        "url_indicators": ["ezeereservation.com"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["property[_-]?id[=:](\\w+)"],
+        "parameter_names": ["property_id"]
+      },
+      "notes": "Solution indienne populaire"
+    },
+    
+    "Beds24": {
+      "priority": "MEDIUM",
+      "market_share": "~1%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": ["beds24.com"],
+        "iframe_domains": ["beds24.com"],
+        "regex_main": "beds24\\.com",
+        "data_attributes": ["data-beds24-property"],
+        "css_classes": [".beds24-booking"],
+        "url_indicators": ["beds24.com"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["property[_-]?id[=:](\\w+)", "propid[=:](\\w+)"],
+        "parameter_names": ["property_id", "propid"]
+      },
+      "notes": "Channel manager + PMS"
+    },
+    
+    "Lodgify": {
+      "priority": "MEDIUM",
+      "market_share": "~1%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": ["lodgify.com", "embed.lodgify.com"],
+        "iframe_domains": ["embed.lodgify.com"],
+        "regex_main": "lodgify\\.com",
+        "data_attributes": ["data-lodgify-property"],
+        "css_classes": [".lodgify-booking"],
+        "url_indicators": ["embed.lodgify.com"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["property[_-]?id[=:](\\w+)"],
+        "parameter_names": ["property_id"]
+      },
+      "notes": "Populaire pour locations de vacances"
+    },
+    
+    "Checkfront": {
+      "priority": "MEDIUM",
+      "market_share": "~1%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": ["checkfront.com"],
+        "iframe_domains": ["checkfront.com"],
+        "regex_main": "checkfront\\.com",
+        "data_attributes": ["data-checkfront-property"],
+        "css_classes": [".checkfront-booking"],
+        "url_indicators": ["checkfront.com"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["property[_-]?id[=:](\\w+)"],
+        "parameter_names": ["property_id"]
+      },
+      "notes": "Solution canadienne"
+    },
+    
+    "Eviivo": {
+      "priority": "MEDIUM",
+      "market_share": "~1%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": ["eviivo.com"],
+        "iframe_domains": ["eviivo.com"],
+        "regex_main": "eviivo\\.com",
+        "data_attributes": ["data-eviivo-property"],
+        "css_classes": [".eviivo-booking"],
+        "url_indicators": ["eviivo.com"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["property[_-]?id[=:](\\w+)"],
+        "parameter_names": ["property_id"]
+      },
+      "notes": "PMS britannique pour B&B"
+    },
+    
+    "RMS Cloud": {
+      "priority": "MEDIUM",
+      "market_share": "~1%",
+      "confidence": "HIGH",
+      "detection_patterns": {
+        "script_domains": ["rmscloud.com"],
+        "iframe_domains": ["rmscloud.com"],
+        "regex_main": "rmscloud\\.com",
+        "data_attributes": ["data-rms-property"],
+        "css_classes": [".rms-booking"],
+        "url_indicators": ["rmscloud.com"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["property[_-]?id[=:](\\w+)"],
+        "parameter_names": ["property_id"]
+      },
+      "notes": "Solution australienne pour property management"
+    },
+    
+    "Profitroom": {
+      "display_name": "Profitroom",
+      "confidence": "HIGH",
+      "priority": "HIGH",
+      "market_share": "~1%",
+      "detection_patterns": {
+        "script_domains": [
+          "profitroom.com",
+          "*.profitroom.com",
+          "profitroom.pl",
+          "*.profitroom.pl"
+        ],
+        "iframe_domains": [
+          "profitroom.com",
+          "*.profitroom.com"
+        ],
+        "data_attributes": [
+          "data-profitroom"
+        ],
+        "regex_main": "profitroom\\.(com|pl)"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "profitroom\\.(?:com|pl)/([^/]+)",
+          "propertyid[=:]([^&\\s]+)"
+        ]
+      },
+      "notes": "Solution polonaise populaire en Europe de l'Est"
+    },
+    
+    "iHotelier": {
+      "priority": "MEDIUM",
+      "market_share": "~1%",
+      "confidence": "MEDIUM",
+      "detection_patterns": {
+        "script_domains": ["ihotelier.com", "travelclick.com"],
+        "iframe_domains": ["ihotelier.com"],
+        "regex_main": "ihotelier\\.com|travelclick\\.com",
+        "data_attributes": ["data-ihotelier-property"],
+        "css_classes": [".ihotelier-booking"],
+        "url_indicators": ["ihotelier.com"]
+      },
+      "property_id_extraction": {
+        "url_patterns": ["property[_-]?id[=:](\\w+)"],
+        "parameter_names": ["property_id"]
+      },
+      "notes": "Propriété de TravelClick"
+    },
+    
+    "Bookingmood": {
+      "display_name": "Bookingmood",
+      "confidence": "HIGH",
+      "priority": "HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "bookingmood.com",
+          "*.bookingmood.com",
+          "static.bookingmood.com"
+        ],
+        "iframe_domains": [
+          "bookingmood.com",
+          "*.bookingmood.com"
+        ],
+        "data_attributes": [
+          "data-bookingmood"
+        ],
+        "regex_main": "bookingmood\\.com"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "bookingmood\\.com/([^/]+)",
+          "propertyid[=:]([^&\\s]+)"
+        ]
+      }
+    },
+    
+    "RateTiger": {
+      "display_name": "RateTiger",
+      "confidence": "HIGH",
+      "priority": "HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "ratetiger.com",
+          "*.ratetiger.com",
+          "live.ratetiger.com"
+        ],
+        "iframe_domains": [
+          "ratetiger.com",
+          "*.ratetiger.com"
+        ],
+        "data_attributes": [
+          "data-ratetiger"
+        ],
+        "regex_main": "ratetiger\\.com"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "ratetiger\\.com/([^/]+)",
+          "propertyid[=:]([^&\\s]+)"
+        ]
+      }
+    },
+    
+    "MyHotelShop": {
+      "display_name": "MyHotelShop",
+      "confidence": "HIGH",
+      "priority": "HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "myhotelshop.com",
+          "*.myhotelshop.com",
+          "secure.myhotelshop.com"
+        ],
+        "iframe_domains": [
+          "myhotelshop.com",
+          "*.myhotelshop.com"
+        ],
+        "data_attributes": [
+          "data-myhotelshop"
+        ],
+        "regex_main": "myhotelshop\\.com"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "myhotelshop\\.com/([^/]+)",
+          "propertyid[=:]([^&\\s]+)"
+        ]
+      }
+    },
+    
+    "ResAvenues": {
+      "display_name": "ResAvenues",
+      "confidence": "HIGH",
+      "priority": "HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "resavenues.com",
+          "*.resavenues.com",
+          "booking.resavenues.com"
+        ],
+        "iframe_domains": [
+          "resavenues.com",
+          "*.resavenues.com"
+        ],
+        "data_attributes": [
+          "data-resavenues"
+        ],
+        "regex_main": "resavenues\\.com"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "resavenues\\.com/([^/]+)",
+          "propertyid[=:]([^&\\s]+)"
+        ]
+      }
+    },
+    
+    "Seekda": {
+      "display_name": "Seekda",
+      "confidence": "HIGH",
+      "priority": "HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "seekda.com",
+          "*.seekda.com",
+          "booking.seekda.com"
+        ],
+        "iframe_domains": [
+          "seekda.com",
+          "*.seekda.com"
+        ],
+        "data_attributes": [
+          "data-seekda"
+        ],
+        "regex_main": "seekda\\.com"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "seekda\\.com/([^/]+)",
+          "propertyid[=:]([^&\\s]+)"
+        ]
+      }
+    },
+    
+    "Fornova": {
+      "display_name": "Fornova",
+      "confidence": "HIGH",
+      "priority": "HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "fornova.com",
+          "*.fornova.com",
+          "booking.fornova.com"
+        ],
+        "iframe_domains": [
+          "fornova.com",
+          "*.fornova.com"
+        ],
+        "data_attributes": [
+          "data-fornova"
+        ],
+        "regex_main": "fornova\\.com"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "fornova\\.com/([^/]+)",
+          "propertyid[=:]([^&\\s]+)"
+        ]
+      }
+    },
+    
+    "TravelClick": {
+      "display_name": "TravelClick",
+      "confidence": "HIGH",
+      "priority": "HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "travelclick.com",
+          "*.travelclick.com",
+          "travelclick.net",
+          "*.travelclick.net"
+        ],
+        "iframe_domains": [
+          "travelclick.com",
+          "*.travelclick.com"
+        ],
+        "data_attributes": [
+          "data-travelclick"
+        ],
+        "regex_main": "travelclick\\.(com|net)"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "travelclick\\.(?:com|net)/([^/]+)",
+          "propertyid[=:]([^&\\s]+)"
+        ]
+      }
+    },
+    
+    "Sabre": {
+      "display_name": "Sabre SynXis",
+      "confidence": "HIGH",
+      "priority": "HIGH",
+      "detection_patterns": {
+        "script_domains": [
+          "sabre.com",
+          "*.sabre.com",
+          "synxis.com",
+          "*.synxis.com"
+        ],
+        "iframe_domains": [
+          "sabre.com",
+          "*.sabre.com",
+          "synxis.com",
+          "*.synxis.com"
+        ],
+        "data_attributes": [
+          "data-sabre",
+          "data-synxis"
+        ],
+        "regex_main": "(?:sabre|synxis)\\.com"
+      },
+      "property_id_extraction": {
+        "url_patterns": [
+          "(?:sabre|synxis)\\.com/([^/]+)",
+          "hotel[=:]([^&\\s]+)"
+        ]
+      }
+    }
+  },
+  
+  "generic_fallback_patterns": {
+    "description": "Si aucun provider spécifique trouvé, chercher ces patterns génériques",
+    "low_confidence_indicators": {
+      "script_contains": ["booking", "reservation", "engine", "widget"],
+      "iframe_contains": ["book", "reserve", "engine"],
+      "css_classes": [".booking-form", ".reservation-widget", ".book-now"],
+      "data_attributes": ["data-booking-engine", "data-property-id"],
+      "form_action_contains": ["/booking", "/reservation", "/book-now"]
+    },
+    "note": "Ces patterns ne donnent PAS le nom du provider, juste la présence d'un booking engine"
+  }
+}

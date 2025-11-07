@@ -1,0 +1,61 @@
+[build]
+  # Build command
+  command = "npm run build"
+  
+  # Publish directory
+  publish = "dist"
+  
+  # Functions directory (if you need serverless functions)
+  # functions = "netlify/functions"
+
+[build.environment]
+  # Node version
+  NODE_VERSION = "18"
+  
+  # NPM version
+  NPM_VERSION = "9"
+
+# Redirects and rewrites for SPA routing
+[[redirects]]
+  from = "/api/*"
+  to = "https://your-backend-url.onrender.com/:splat"
+  status = 200
+  force = true
+  headers = {X-From = "Netlify"}
+
+[[redirects]]
+  from = "/ws/*"
+  to = "wss://your-backend-url.onrender.com/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Headers for security and CORS
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Context-specific settings
+[context.production]
+  environment = { VITE_API_URL = "https://your-backend-url.onrender.com", VITE_WS_URL = "wss://your-backend-url.onrender.com" }
+
+[context.deploy-preview]
+  environment = { VITE_API_URL = "https://your-backend-url.onrender.com", VITE_WS_URL = "wss://your-backend-url.onrender.com" }
+
+[context.branch-deploy]
+  environment = { VITE_API_URL = "https://your-backend-url.onrender.com", VITE_WS_URL = "wss://your-backend-url.onrender.com" }
+

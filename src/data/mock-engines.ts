@@ -1,0 +1,68 @@
+import { BookingEngine } from "@/types/booking-engine";
+
+export const mockEngines: BookingEngine[] = [
+  {
+    id: "dedge",
+    name: "D-Edge",
+    scriptDomains: ["d-edge.com", "availpro.com"],
+    iframeDomains: ["secure.d-edge.com"],
+    confidence: "Very High",
+    enabled: true,
+  },
+  {
+    id: "siteminder",
+    name: "SiteMinder",
+    scriptDomains: ["widget.siteminder.com", "bookings.siteminder.com"],
+    iframeDomains: ["bookings.siteminder.com"],
+    confidence: "Very High",
+    enabled: true,
+  },
+  {
+    id: "cloudbeds",
+    name: "Cloudbeds",
+    scriptDomains: ["cloudbeds.com"],
+    iframeDomains: ["myfrontdesk.cloudbeds.com", "hotels.cloudbeds.com"],
+    confidence: "High",
+    enabled: true,
+  },
+  {
+    id: "bookingcom",
+    name: "Booking.com",
+    scriptDomains: ["booking.com", "bstatic.com"],
+    iframeDomains: ["secure.booking.com"],
+    confidence: "Very High",
+    enabled: true,
+  },
+  {
+    id: "synxis",
+    name: "Synxis",
+    scriptDomains: ["synxis.com", "rezserver.com"],
+    iframeDomains: ["be.synxis.com"],
+    confidence: "High",
+    enabled: true,
+  },
+  {
+    id: "vertical-booking",
+    name: "Vertical Booking",
+    scriptDomains: ["vertical-booking.com"],
+    iframeDomains: ["secure.vertical-booking.com"],
+    confidence: "High",
+    enabled: true,
+  },
+  {
+    id: "hotelspro",
+    name: "HotelsPro",
+    scriptDomains: ["hotelspro.com"],
+    iframeDomains: ["booking.hotelspro.com"],
+    confidence: "Medium",
+    enabled: true,
+  },
+  {
+    id: "fastbooking",
+    name: "FastBooking",
+    scriptDomains: ["fastbooking.com"],
+    iframeDomains: ["secure.fastbooking.com"],
+    confidence: "High",
+    enabled: true,
+  },
+];

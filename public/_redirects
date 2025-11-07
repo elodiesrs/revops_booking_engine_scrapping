@@ -1,0 +1,12 @@
+# Netlify Redirects for Single Page Application (SPA)
+# Redirects all routes to index.html for client-side routing
+
+# API calls proxy to backend (optional, can also use netlify.toml)
+/api/*  https://your-backend-url.onrender.com/:splat  200
+
+# WebSocket proxy
+/ws/*   wss://your-backend-url.onrender.com/:splat   200
+
+# SPA catch-all redirect
+/*  /index.html  200
+
